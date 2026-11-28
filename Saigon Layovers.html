@@ -1,0 +1,414 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Saigon Layovers</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow column, four tabs (two layover days, pre-trip checklist, budget). Palette comes from Saigon street-sign enamel: deep teal, cool paper, lacquer red for the hard stop. */
+:root {
+  --bg: #F2F6F7;
+  --surface: #FFFFFF;
+  --fg: #13242B;
+  --muted: #55696F;
+  --line: #D3DEE2;
+  --accent: #0B6B77;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #DCEEF0;
+  --alert: #B03526;
+  --alert-soft: #F8E3DF;
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E181D;
+    --surface: #15232A;
+    --fg: #E5EEF1;
+    --muted: #93A7AF;
+    --line: #26373F;
+    --accent: #4DBFCB;
+    --accent-ink: #06242A;
+    --accent-soft: #16363C;
+    --alert: #F07A68;
+    --alert-soft: #3A201D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E181D;
+  --surface: #15232A;
+  --fg: #E5EEF1;
+  --muted: #93A7AF;
+  --line: #26373F;
+  --accent: #4DBFCB;
+  --accent-ink: #06242A;
+  --accent-soft: #16363C;
+  --alert: #F07A68;
+  --alert-soft: #3A201D;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 var(--font-body);
+  padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 6px; }
+h1 { font: 700 clamp(30px, 8vw, 42px)/1.02 var(--font-display); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+.sub { color: var(--muted); margin: 8px 0 0; max-width: 52ch; }
+.status { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; white-space: nowrap; background: var(--surface); }
+
+.tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.tab { font: inherit; text-align: left; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.tab b { font: 600 14px var(--font-body); }
+.tab span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.tab[aria-selected="true"] span { color: var(--accent-ink); opacity: .85; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.panel { display: flex; flex-direction: column; gap: 16px; }
+.panel h2 { font: 700 24px/1.15 var(--font-display); margin: 0; }
+.panel .lede { color: var(--muted); margin: 4px 0 0; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.facts b { color: var(--fg); font-weight: 600; }
+
+.scale { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 2px; }
+.bar i { display: block; min-width: 3px; }
+.k-transit { background: var(--line); }
+.k-city { background: var(--accent); }
+.k-buffer { background: var(--alert-soft); box-shadow: inset 0 0 0 1px var(--alert); }
+.legend { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.legend li { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: center; min-width: 0; }
+.legend .sw { width: 12px; height: 12px; border-radius: 3px; display: block; }
+.legend .t { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+
+.progress { font-size: 13px; color: var(--muted); }
+.list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.list li + li { border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 22px 54px minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px 14px; cursor: pointer; }
+.row.nt { grid-template-columns: 22px minmax(0, 1fr); }
+.row input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+.time { font: 600 13px var(--font-body); font-variant-numeric: tabular-nums; color: var(--accent); padding-top: 1px; }
+.txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.txt b { font-weight: 600; overflow-wrap: anywhere; }
+.txt small { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.done .txt b { text-decoration: line-through; color: var(--muted); }
+.done .time { color: var(--muted); }
+.hard { background: var(--alert-soft); }
+.hard .time { color: var(--alert); }
+.badge { align-self: flex-start; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--alert); border: 1px solid var(--alert); border-radius: 4px; padding: 1px 6px; margin-bottom: 2px; }
+
+.sect { display: flex; flex-direction: column; gap: 8px; }
+.sect h3 { font: 700 17px var(--font-display); margin: 0; }
+.brow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 14px; }
+.brow .txt small { font-variant-numeric: tabular-nums; }
+.brow input { font: inherit; font-variant-numeric: tabular-nums; width: 8.5rem; max-width: 100%; text-align: right; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+.sum { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
+.sum .line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; font-variant-numeric: tabular-nums; }
+.sum .line span:first-child { color: var(--muted); }
+.sum .line.total { border-top: 1px solid var(--line); padding-top: 10px; font-weight: 600; }
+.sum .line.total span:first-child { color: var(--fg); }
+.rate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.rate input { font: inherit; width: 5rem; text-align: right; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font-variant-numeric: tabular-nums; }
+.note { font-size: 12px; color: var(--muted); margin: 0; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">Tân Sơn Nhất · SGN · Terminal 2</p>
+      <h1>Saigon Layovers</h1>
+      <p class="sub">Two days in Ho Chi Minh City, one on the way to San Francisco and one on the way home to Delhi.</p>
+    </div>
+    <span class="status" id="status" role="status">Loading</span>
+  </header>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <main id="panels"></main>
+</div>
+
+<script>
+(function () {
+  var DAYS = [
+    { id: 'l1', tab: 'layover-1', name: 'Layover 1', range: '05:55 to 18:30',
+      head: 'Outbound, Delhi to San Francisco', land: 355, fly: 1110,
+      bar: [['Immigration and ride in', 355, 465, 'transit'], ['In the city', 465, 855, 'city'], ['Ride back and check-in', 855, 930, 'transit'], ['Airport buffer', 930, 1110, 'buffer']],
+      stops: [
+        ['05:55', 'Land and clear immigration', 'E-visa check takes about 45 to 60 min. Aim to be out by 7:00.'],
+        ['07:00', 'Grab to District 1', '25 to 45 min depending on traffic. Cars pick up in the Terminal 2 car park.'],
+        ['07:45', 'Phở breakfast', 'Phở Hòa Pasteur or any busy local phở shop near Ben Thanh.'],
+        ['08:45', 'War Remnants Museum', 'Powerful and sobering, about 1.5 h. Check opening hours.'],
+        ['10:30', 'Reunification Palace', 'Short walk away. 1960s interiors and underground war rooms, about 45 min.'],
+        ['11:30', 'Notre-Dame Cathedral and Central Post Office', 'Colonial landmarks side by side. The cathedral may be under restoration.'],
+        ['12:15', 'Lunch at the Café Apartments', '42 Nguyễn Huệ. Try cà phê sữa đá and bánh mì above the walking street.'],
+        ['13:15', 'Ben Thanh Market', 'Souvenirs, snacks and one last Vietnamese coffee, about 45 min.'],
+        ['14:15', 'Leave for the airport', 'Leave District 1 no later than this. Afternoon traffic builds.', true],
+        ['15:00', 'Reach Terminal 2', 'Check in about 3 hours before the 18:30 US-bound flight (15:30).']
+      ] },
+    { id: 'l2', tab: 'layover-2', name: 'Layover 2', range: '04:45 to 18:25',
+      head: 'Return, San Francisco to Delhi', land: 285, fly: 1105,
+      bar: [['Immigration and ride in', 285, 405, 'transit'], ['In the city', 405, 855, 'city'], ['Ride back and check-in', 855, 925, 'transit'], ['Airport buffer', 925, 1105, 'buffer']],
+      stops: [
+        ['04:45', 'Land and clear immigration', 'Early-morning queues vary. Aim to be out by about 6:00.'],
+        ['06:15', 'Grab into the city', 'Roads are quiet at this hour, about 25 min.'],
+        ['06:45', 'Jade Emperor Pagoda', 'Incense-filled Taoist temple, best before the crowds. Check opening hours.'],
+        ['07:45', 'Bánh mì and coffee breakfast', 'Cộng Cà Phê or a street stall for cà phê sữa đá.'],
+        ['08:45', 'Chợ Lớn (Chinatown)', 'Bình Tây Market and Thiên Hậu Temple, about 2 h.'],
+        ['11:30', 'Lunch: cơm tấm or bún thịt nướng', 'Near Ben Thanh Street Food Market.'],
+        ['12:30', 'Opera House and Nguyễn Huệ walking street', 'Easy, low-energy stroll after the long flight from SFO.'],
+        ['13:15', 'Foot or body massage', 'One hour near Phạm Ngũ Lão. A good reset before the flight home.'],
+        ['14:15', 'Leave for the airport', 'Leave District 1 no later than this.', true],
+        ['15:15', 'Reach Terminal 2', 'Check in about 3 hours before the 18:25 flight to Delhi (15:25).']
+      ] }
+  ];
+
+  var TODO = [
+    ['Multiple-entry e-visa approval printed and with the passport', 'Immigration at Tân Sơn Nhất may ask for the paper copy.'],
+    ['Visa dates cover both arrival mornings', 'Outbound arrival and the return arrival about a week later.'],
+    ['Passport valid for at least 6 months from entry', ''],
+    ['Baggage plan confirmed', 'Checked through to San Francisco and to Delhi, or ready to collect and re-check on separate tickets. Luggage storage is on the ground floor of the international terminal.'],
+    ['Vietnam eSIM or roaming switched on', 'Grab needs data the moment you land.'],
+    ['Grab app installed and payment set up', ''],
+    ['Some VND in small notes', 'For street food, small shops and the 109 bus.'],
+    ['Offline map of District 1 saved', ''],
+    ['Opening hours checked', 'War Remnants Museum, Reunification Palace, Jade Emperor Pagoda.'],
+    ['Flight times screenshotted', 'Both Saigon departures: 18:30 to San Francisco, 18:25 to Delhi.']
+  ];
+
+  var BUD = {
+    l1: [['Grab rides', 300, 500], ['Food and coffee', 200, 350], ['Entry tickets', 100, 150], ['Souvenirs and extras', 100, 200]],
+    l2: [['Grab rides, including Chợ Lớn', 500, 800], ['Food and coffee', 200, 350], ['Temple donations and tickets', 0, 50], ['Massage', 250, 400], ['Souvenirs and extras', 100, 200]]
+  };
+
+  var KEY = 'saigon-layovers-v1';
+  var state = { checks: {}, spent: {}, rate: 3.6 };
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function hm(m) { return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+  function dur(m) { var h = Math.floor(m / 60), r = m % 60; return (h ? h + ' h' : '') + (h && r ? ' ' : '') + (r ? r + ' min' : ''); }
+  function vnd(k) { var n = k * 1000; if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M'; return Math.round(n / 1000) + 'k'; }
+  function inr(vndAmount) { return '₹' + Math.round(vndAmount * state.rate / 1000).toLocaleString('en-IN'); }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+  /* ---------- build ---------- */
+  var tabsEl = $('#tabs'), panelsEl = $('#panels');
+  var tabDefs = DAYS.map(function (d) { return { id: d.tab, name: d.name, sub: d.range }; })
+    .concat([{ id: 'before-you-go', name: 'Before you go', sub: 'Checklist' }, { id: 'budget', name: 'Budget', sub: 'VND and INR' }]);
+  tabsEl.innerHTML = tabDefs.map(function (t) {
+    return '<button class="tab" role="tab" id="tab-' + t.id + '" data-tab="' + t.id + '" aria-controls="p-' + t.id + '"><b>' + t.name + '</b><span>' + t.sub + '</span></button>';
+  }).join('');
+
+  function dayPanel(d) {
+    var win = d.fly - d.land;
+    var bar = d.bar.map(function (s) { return '<i class="k-' + s[3] + '" style="flex:' + (s[2] - s[1]) + ' 1 0" title="' + s[0] + '"></i>'; }).join('');
+    var legend = d.bar.map(function (s) {
+      return '<li><span class="sw k-' + s[3] + '"></span><span>' + s[0] + '</span><span class="t">' + dur(s[2] - s[1]) + ' · ' + hm(s[1]) + ' to ' + hm(s[2]) + '</span></li>';
+    }).join('');
+    var rows = d.stops.map(function (s, i) {
+      var id = d.id + '-s' + i;
+      return '<li><label class="row' + (s[3] ? ' hard' : '') + '" data-row="' + id + '"><input type="checkbox" data-check="' + id + '"><span class="time">' + s[0] + '</span><span class="txt">' + (s[3] ? '<span class="badge">Hard stop</span>' : '') + '<b>' + s[1] + '</b><small>' + s[2] + '</small></span></label></li>';
+    }).join('');
+    return '<section class="panel" role="tabpanel" id="p-' + d.tab + '" aria-labelledby="tab-' + d.tab + '" hidden>' +
+      '<div><h2>' + d.name + '</h2><p class="lede">' + d.head + '</p></div>' +
+      '<div class="facts"><span>Land <b>' + hm(d.land) + '</b></span><span>Flight <b>' + hm(d.fly) + '</b></span><span>Window <b>' + dur(win) + '</b></span></div>' +
+      '<div class="scale"><div class="bar" role="img" aria-label="Layover timeline drawn to scale">' + bar + '</div><ul class="legend">' + legend + '</ul></div>' +
+      '<div class="progress" data-progress="' + d.id + '-s"></div>' +
+      '<ul class="list">' + rows + '</ul></section>';
+  }
+
+  function todoPanel() {
+    var rows = TODO.map(function (t, i) {
+      var id = 'todo-' + i;
+      return '<li><label class="row nt" data-row="' + id + '"><input type="checkbox" data-check="' + id + '"><span class="txt"><b>' + t[0] + '</b>' + (t[1] ? '<small>' + t[1] + '</small>' : '') + '</span></label></li>';
+    }).join('');
+    return '<section class="panel" role="tabpanel" id="p-before-you-go" aria-labelledby="tab-before-you-go" hidden>' +
+      '<div><h2>Before you go</h2><p class="lede">Everything to settle before the first flight leaves Delhi.</p></div>' +
+      '<div class="progress" data-progress="todo-"></div><ul class="list">' + rows + '</ul></section>';
+  }
+
+  function budgetPanel() {
+    var out = '<section class="panel" role="tabpanel" id="p-budget" aria-labelledby="tab-budget" hidden>' +
+      '<div><h2>Budget</h2><p class="lede">Estimated ranges per person. Enter what you actually spend, in thousands of VND or full amounts.</p></div>';
+    DAYS.forEach(function (d) {
+      var rows = BUD[d.id].map(function (b, i) {
+        var id = 'b-' + d.id + '-' + i;
+        return '<li><div class="brow"><div class="txt"><b>' + b[0] + '</b><small>Estimate ' + vnd(b[1]) + ' to ' + vnd(b[2]) + ' VND</small></div><input type="text" inputmode="numeric" autocomplete="off" placeholder="Spent, VND" aria-label="Spent on ' + b[0] + ', ' + d.name + ', in VND" id="in-' + id + '" data-spent="' + id + '"></div></li>';
+      }).join('');
+      out += '<div class="sect"><h3>' + d.name + '</h3><ul class="list">' + rows + '</ul></div>';
+    });
+    out += '<div class="sum" id="sum"></div>' +
+      '<div class="rate"><label for="rate">Exchange rate, ₹ per 1,000 VND</label><input type="text" inputmode="decimal" id="rate" autocomplete="off"></div>' +
+      '<p class="note">Estimates are rough. Check the live rate and update it above.</p></section>';
+    return out;
+  }
+
+  panelsEl.innerHTML = DAYS.map(dayPanel).join('') + todoPanel() + budgetPanel();
+
+  /* ---------- derived views ---------- */
+  function updateProgress() {
+    $$('[data-progress]').forEach(function (el) {
+      var p = el.getAttribute('data-progress');
+      var all = $$('[data-check^="' + p + '"]');
+      var n = all.filter(function (c) { return c.checked; }).length;
+      el.textContent = n + ' of ' + all.length + ' done';
+    });
+  }
+
+  function totals() {
+    var res = {}, all = { lo: 0, hi: 0, sp: 0 };
+    DAYS.forEach(function (d) {
+      var lo = 0, hi = 0, sp = 0;
+      BUD[d.id].forEach(function (b, i) {
+        lo += b[1] * 1000; hi += b[2] * 1000;
+        sp += Number(state.spent['b-' + d.id + '-' + i]) || 0;
+      });
+      res[d.id] = { lo: lo, hi: hi, sp: sp };
+      all.lo += lo; all.hi += hi; all.sp += sp;
+    });
+    res.all = all;
+    return res;
+  }
+
+  function fmtV(n) { return n.toLocaleString('en-US') + ' VND'; }
+
+  function updateSum() {
+    var t = totals(), html = '';
+    DAYS.forEach(function (d) {
+      var x = t[d.id];
+      html += '<div class="line"><span>' + d.name + ' estimate</span><span>' + vnd(x.lo / 1000) + ' to ' + vnd(x.hi / 1000) + ' · ' + inr(x.lo) + ' to ' + inr(x.hi) + '</span></div>';
+    });
+    html += '<div class="line total"><span>Total estimate</span><span>' + vnd(t.all.lo / 1000) + ' to ' + vnd(t.all.hi / 1000) + ' · ' + inr(t.all.lo) + ' to ' + inr(t.all.hi) + '</span></div>';
+    html += '<div class="line total"><span>Spent so far</span><span>' + fmtV(t.all.sp) + ' · ' + inr(t.all.sp) + '</span></div>';
+    $('#sum').innerHTML = html;
+  }
+
+  function applyState() {
+    $$('[data-check]').forEach(function (c) {
+      var on = !!state.checks[c.getAttribute('data-check')];
+      c.checked = on;
+      var row = c.closest('.row');
+      if (row) row.classList.toggle('done', on);
+    });
+    $$('[data-spent]').forEach(function (el) {
+      if (document.activeElement === el) return;
+      var v = state.spent[el.getAttribute('data-spent')];
+      el.value = v ? String(v) : '';
+    });
+    var r = $('#rate');
+    if (document.activeElement !== r) r.value = String(state.rate);
+    updateProgress();
+    updateSum();
+  }
+
+  /* ---------- storage: shared db when available, this device otherwise ---------- */
+  var statusEl = $('#status');
+  function setStatus(t) { statusEl.textContent = t; }
+  var docRef = null, dirty = false, saving = false, timer = null;
+
+  function normalize(d) {
+    var s = { checks: {}, spent: {}, rate: 3.6 };
+    if (d && typeof d === 'object') {
+      if (d.checks && typeof d.checks === 'object') s.checks = d.checks;
+      if (d.spent && typeof d.spent === 'object') s.spent = d.spent;
+      if (typeof d.rate === 'number' && d.rate > 0) s.rate = d.rate;
+    }
+    return s;
+  }
+
+  function loadLocal() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) { state = normalize(JSON.parse(raw)); applyState(); }
+      setStatus('Saved on this device');
+    } catch (e) { setStatus('Not saved'); }
+  }
+
+  function markDirty() {
+    dirty = true; setStatus('Saving');
+    clearTimeout(timer);
+    timer = setTimeout(flush, 500);
+  }
+
+  function flush() {
+    if (saving) { timer = setTimeout(flush, 300); return; }
+    if (!dirty) return;
+    dirty = false; saving = true;
+    var body = JSON.parse(JSON.stringify(state));
+    var done = function (ok, label) { saving = false; setStatus(ok ? label : 'Could not save'); };
+    if (docRef) {
+      docRef.set(body).then(function () { done(true, 'Saved'); }, function () { done(false); });
+    } else {
+      try { localStorage.setItem(KEY, JSON.stringify(body)); done(true, 'Saved on this device'); }
+      catch (e) { done(false); }
+    }
+  }
+
+  function connect() {
+    var use = window.claude && window.claude.use ? window.claude.use('db') : Promise.resolve(null);
+    use.then(function (db) {
+      if (!db) { loadLocal(); return; }
+      docRef = db.doc('tracker/state');
+      var wait = setTimeout(function () { setStatus('Saved data not reachable yet'); }, 10000);
+      docRef.onSnapshot(function (snap) {
+        if (!snap.metadata.fromCache) clearTimeout(wait);
+        if (snap.metadata.hasPendingWrites || dirty || saving) return;
+        if (snap.exists) { state = normalize(snap.data()); applyState(); }
+        setStatus(snap.metadata.fromCache ? 'Loading' : 'Saved');
+      }, function () { clearTimeout(wait); docRef = null; loadLocal(); });
+    }).catch(function () { loadLocal(); });
+  }
+
+  /* ---------- events ---------- */
+  panelsEl.addEventListener('change', function (e) {
+    var c = e.target.closest('[data-check]');
+    if (!c) return;
+    var id = c.getAttribute('data-check');
+    if (c.checked) state.checks[id] = true; else delete state.checks[id];
+    var row = c.closest('.row'); if (row) row.classList.toggle('done', c.checked);
+    updateProgress(); markDirty();
+  });
+
+  panelsEl.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el.hasAttribute && el.hasAttribute('data-spent')) {
+      var n = parseInt(el.value.replace(/[^0-9]/g, ''), 10);
+      var id = el.getAttribute('data-spent');
+      if (n > 0) state.spent[id] = n; else delete state.spent[id];
+      updateSum(); markDirty();
+    } else if (el.id === 'rate') {
+      var r = parseFloat(el.value.replace(',', '.'));
+      if (r > 0 && r < 100) { state.rate = r; updateSum(); markDirty(); }
+    }
+  });
+
+  /* ---------- tabs ---------- */
+  var ids = tabDefs.map(function (t) { return t.id; });
+  function show(id) {
+    if (ids.indexOf(id) < 0) id = ids[0];
+    ids.forEach(function (t) {
+      var on = t === id;
+      $('#tab-' + t).setAttribute('aria-selected', on ? 'true' : 'false');
+      $('#p-' + t).hidden = !on;
+    });
+  }
+  tabsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]');
+    if (!b) return;
+    var id = b.getAttribute('data-tab');
+    show(id);
+    try { history.replaceState(null, '', '#' + id); } catch (x) { try { location.hash = id; } catch (y) {} }
+  });
+  window.addEventListener('hashchange', function () { show(location.hash.replace('#', '')); });
+
+  show(location.hash.replace('#', ''));
+  applyState();
+  connect();
+})();
+</script>
+
+</body></html>
